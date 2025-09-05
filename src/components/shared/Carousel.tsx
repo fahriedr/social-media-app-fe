@@ -9,18 +9,26 @@ type CarouselProps = {
 
 const Carousel = ({ items }: CarouselProps) => {
     return (
-        <Swiper 
-            spaceBetween={10}
-            slidesPerView={1}
-            modules={[Navigation, Pagination]}
-            navigation
-            pagination={{ clickable: true }}
-            // className="post-carousel"
-        >
-            {items.map((item, idx) => (
-                <SwiperSlide key={idx}>{item}</SwiperSlide>
-            ))}
-        </Swiper>
+        <div className="w-full max-w-[468px] mx-auto overflow-hidden shadow-md bg-black relative">
+            <Swiper
+                spaceBetween={0}
+                slidesPerView={1}
+                modules={[Navigation, Pagination]}
+                pagination={{ clickable: true, el: ".custom-swiper-pagination" }}
+                navigation
+                className="relative"
+            >
+                {items.map((item, idx) => (
+                    <SwiperSlide key={idx}>
+                        <div className="flex items-center justify-center bg-black">
+                            {item}
+                        </div>
+                    </SwiperSlide>
+                ))}
+            </Swiper>
+
+            <div className="custom-swiper-pagination flex justify-center mt-2"></div>
+        </div>
     );
 };
 

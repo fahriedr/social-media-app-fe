@@ -1,4 +1,5 @@
 import {
+  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
@@ -10,7 +11,7 @@ import {
   signOutAccount
 } from "@/lib/api/user"
 import { INewPost, INewUser, IUpdatePost } from "@/types";
-import { bookmarkPost, createPost, deleteBookmarkPost, getPostById, getRecentPosts, likePost, unlikePost, updatePost } from "../api/post";
+import { bookmarkPost, createPost, deleteBookmarkPost, deletePost, getInfinitePosts, getPostById, getRecentPosts, likePost, unlikePost, updatePost } from "../api/post";
 import { QUERY_KEYS } from "./queryKeys";
 import { toast } from "@/components/ui";
 
@@ -78,6 +79,21 @@ export const useSignOutAccount = () => {
 //   });
 // };
 
+export const useGetInfinitePost = () => {
+  return useInfiniteQuery({
+    queryKey: [QUERY_KEYS.GET_INFINITE_POSTS],
+    queryFn: ({pageParam}) => getInfinitePosts(pageParam),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => {
+      if (lastPage.data.pagination.hasNextPage) {
+        return lastPage.data.pagination.page + 1;
+      }
+      return undefined; // stop if no more pages
+    },
+    
+  })
+}
+
 export const useGetRecentPosts = () => {
   return useQuery({
     queryKey: [QUERY_KEYS.GET_RECENT_POSTS],
@@ -130,18 +146,25 @@ export const useUpdatePost = () => {
   });
 };
 
-// export const useDeletePost = () => {
-//   const queryClient = useQueryClient();
-//   return useMutation({
-//     mutationFn: ({ postId, imageId }: { postId?: string; imageId: string }) =>
-//       deletePost(postId, imageId),
-//     onSuccess: () => {
-//       queryClient.invalidateQueries({
-//         queryKey: [QUERY_KEYS.GET_RECENT_POSTS],
-//       });
-//     },
-//   });
-// };
+export const useDeletePost = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (postId: number) =>
+      deletePost(postId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.GET_RECENT_POSTS],
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Delete unsuccessfully",
+        variant: 'default',
+        description: error.message
+      })
+    }
+  });
+};
 
 export const useLikePost = () => {
   const queryClient = useQueryClient();
@@ -159,6 +182,9 @@ export const useLikePost = () => {
       });
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.GET_CURRENT_USER],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.GET_INFINITE_POSTS],
       });
     },
   });
@@ -180,6 +206,9 @@ export const useDeleteLikePost = () => {
       });
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.GET_CURRENT_USER],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.GET_INFINITE_POSTS],
       });
     },
   });

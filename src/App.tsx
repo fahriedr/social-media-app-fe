@@ -15,6 +15,8 @@ import PostDetails from './_root/pages/PostDetails'
 import Profile from './_root/pages/Profile'
 import UpdateProfile from './_root/pages/UpdateProfile'
 import LikedPosts from './_root/pages/LikedPosts'
+import "swiper/css/navigation";
+import "swiper/css/pagination";
 
 const App = () => {
   return (

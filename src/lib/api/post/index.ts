@@ -13,12 +13,19 @@ export const createPost = async (post: INewPost) => {
 export const getPostById = async (postId: number) => {
   const response = await fetchApi(`/post/${postId}`, "GET", null, getAccessToken())
 
-  return response.data
+  return response.response.post
 }
 
 export const updatePost = async (post: IUpdatePost, postId: number) => {
 
   const response = await fetchApi(`/post/update/${postId}`, "PUT", post, getAccessToken())
+
+  return response
+}
+
+export const deletePost = async (postId: number) => {
+
+  const response = await fetchApi(`/post/delete/${postId}`, 'DELETE', null, getAccessToken())
 
   return response
 }
@@ -29,8 +36,9 @@ export const getRecentPosts = async () => {
   return response;
 };
 
-export const getInfinitePosts = async () => {
-  const response = await fetchApi("/post/infinite", "GET", null, getAccessToken())
+export const getInfinitePosts = async (page: number) => {
+  console.log(page, "page")
+  const response = await fetchApi(`/post/explorer?page=${page}`, "GET", null, getAccessToken())
 
   return response
 }

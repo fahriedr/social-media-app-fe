@@ -1,5 +1,10 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
 
+@import "@radix-ui/colors/black-alpha.css";
+@import "@radix-ui/colors/green.css";
+@import "@radix-ui/colors/mauve.css";
+@import "@radix-ui/colors/violet.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -279,17 +284,89 @@
   }
 }
 
-.post-carousel .swiper-pagination {
-  position: relative !important;
-  margin-top: 1px;
-  text-align: center;
+:root {
+  --swiper-navigation-size: 24px;
+  --swiper-navigation-color: #000;
+  --swiper-pagination-color: #877EFF;
 }
 
-.post-carousel .swiper-pagination-bullet {
-  background-color: #d1d5db; /* inactive color */
-  opacity: 1;
+/* Arrow button wrapper */
+.swiper-button-next,
+.swiper-button-prev {
+  width: 24px !important;   /* ~ w-6 */
+  height: 24px !important;  /* ~ h-6 */
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 9999px;    /* full circle */
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.post-carousel .swiper-pagination-bullet-active {
-  background-color: #877EFF; /* active color */
+/* The arrow icon inside */
+.swiper-button-next::after,
+.swiper-button-prev::after {
+  @apply !text-[12px] !font-extrabold
+}
+
+
+.DialogOverlay {
+	background-color: #000000b3;
+	position: fixed;
+	inset: 0;
+	animation: overlayShow 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.DialogContent {
+	background-color: #111;
+	border-radius: 6px;
+	box-shadow: var(--shadow-6);
+	position: fixed;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	width: 90vw;
+	max-width: 500px;
+	max-height: 85vh;
+	padding: 25px;
+	animation: contentShow 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 10;
+}
+.DialogContent:focus {
+	outline: none;
+}
+
+.DialogTitle {
+	margin: 0;
+	font-weight: 500;
+	font-size: 17px;
+}
+
+.DialogDescription {
+	margin: 10px 0 20px;
+	color: var(--mauve-11);
+	font-size: 15px;
+	line-height: 1.5;
+}
+
+.IconButton {
+	all: unset;
+	font-family: inherit;
+	border-radius: 100%;
+	height: 25px;
+	width: 25px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--violet-11);
+	position: absolute;
+	top: 10px;
+	right: 10px;
+	background-color: var(--gray-3);
+  cursor: pointer;
+}
+.IconButton:hover {
+	background-color: var(--violet-4);
+}
+.IconButton:focus {
+	box-shadow: 0 0 0 2px var(--violet-7);
 }
