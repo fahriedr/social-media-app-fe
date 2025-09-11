@@ -7,8 +7,10 @@ import {
 
 import {
   createUserAccount,
+  followUser,
   signInAccount,
-  signOutAccount
+  signOutAccount,
+  unfollowUser
 } from "@/lib/api/user"
 import { INewPost, INewUser, IUpdatePost } from "@/types";
 import { bookmarkPost, createPost, deleteBookmarkPost, deletePost, getInfinitePosts, getPostById, getRecentPosts, likePost, unlikePost, updatePost } from "../api/post";
@@ -171,9 +173,6 @@ export const useLikePost = () => {
   return useMutation({
     mutationFn: (postId: number) => likePost(postId),
     onSuccess: (data) => {
-      // queryClient.invalidateQueries({
-      //   queryKey: [QUERY_KEYS.GET_POST_BY_ID, data?.$id],
-      // });
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.GET_RECENT_POSTS],
       });
@@ -229,6 +228,9 @@ export const useBookmarkPost = () => {
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.GET_CURRENT_USER],
       });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.GET_INFINITE_POSTS],
+      });
     },
   });
 };
@@ -247,6 +249,9 @@ export const useDeleteBookmarkPost = () => {
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.GET_CURRENT_USER],
       });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.GET_INFINITE_POSTS],
+      });
     },
   });
 };
@@ -255,6 +260,48 @@ export const useDeleteBookmarkPost = () => {
 // // USER QUERIES
 // // ============================================================
 
+
+export const useFollowUser = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (userId: number) => followUser(userId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.GET_RECENT_POSTS],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.GET_POSTS],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.GET_CURRENT_USER],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.GET_INFINITE_POSTS],
+      });
+    },
+  })
+}
+
+export const useUnfollowUser = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (userId: number) => unfollowUser(userId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.GET_RECENT_POSTS],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.GET_POSTS],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.GET_CURRENT_USER],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.GET_INFINITE_POSTS],
+      });
+    },
+  })
+}
 // export const useGetCurrentUser = () => {
 //   return useQuery({
 //     queryKey: [QUERY_KEYS.GET_CURRENT_USER],

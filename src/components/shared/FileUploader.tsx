@@ -10,12 +10,20 @@ type FileUploaderProps = {
 }
 
 
-const FileUploader = ({ fieldChange, media, multiple = false }: FileUploaderProps) => {
+const FileUploader = ({ fieldChange, media = [], multiple = false }: FileUploaderProps) => {
   const [previews, setPreviews] = useState<string[]>(media || []);
+  const [files, setFiles] = useState<(File | string)[]>(media);
 
   const onDrop = useCallback((acceptedFiles: FileWithPath[]) => {
-    fieldChange([...previews, ...acceptedFiles]); // 👈 pass files back to form
-    setPreviews(prev => [...prev, ...acceptedFiles.map(file => URL.createObjectURL(file))]);
+    const newFiles = [...files, ...acceptedFiles];
+
+    setFiles(newFiles)
+    fieldChange(newFiles); // 👈 pass files back to form
+    const newPreviews = [
+        ...previews,
+        ...acceptedFiles.map((file) => URL.createObjectURL(file)),
+      ];
+    setPreviews(newPreviews);
   }, [fieldChange]);
 
   const { getRootProps, getInputProps } = useDropzone({
@@ -26,9 +34,12 @@ const FileUploader = ({ fieldChange, media, multiple = false }: FileUploaderProp
   });
 
   const removeFile = (index: number) => {
-    const updated = previews.filter((_, i) => i !== index);
-    setPreviews(updated);
-    fieldChange(updated);
+    const updatedFiles = files.filter((_, i) => i !== index);
+    const updatedPreviews = previews.filter((_, i) => i !== index);
+
+    setFiles(updatedFiles);
+    setPreviews(updatedPreviews);
+    fieldChange(updatedFiles); // ✅ still File|string[]
   };
 
   return (

@@ -45,8 +45,8 @@ const PostStats = ({ post }: PostStatsProps) => {
                             onClick={likePostHandler}
                             src={`${post.isLiked ? '/assets/icons/liked.svg' : '/assets/icons/like.svg'}`}
                             alt='like'
-                            width={24}
-                            height={24}
+                            width={20}
+                            height={20}
                             className='cursor-pointer'
                         />
                         <p className='text-sm'>{post._count.likes || 0}</p>
@@ -57,8 +57,8 @@ const PostStats = ({ post }: PostStatsProps) => {
                                 <img
                                     src='/assets/icons/chat.svg'
                                     alt='like'
-                                    width={24}
-                                    height={24}
+                                    width={20}
+                                    height={20}
                                 />
                             </Dialog.Trigger>
                             <Modal/>
@@ -70,8 +70,8 @@ const PostStats = ({ post }: PostStatsProps) => {
                         onClick={bookmarkPostHandler}
                         src={`${post.isBookmarked ? '/assets/icons/saved.svg' : '/assets/icons/save.svg'}`}
                         alt='like'
-                        width={24}
-                        height={24}
+                        width={20}
+                        height={20}
                         className='cursor-pointer'
                     />
                 </div>

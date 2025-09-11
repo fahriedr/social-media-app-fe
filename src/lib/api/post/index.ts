@@ -66,3 +66,15 @@ export const deleteBookmarkPost = async (id: number) => {
 
   return response
 }
+
+export const uploadImage = async (postId: number, path: string[]) => {
+
+  const body = {
+    post_id: postId,
+    media_url: path
+  }
+
+  const response = await fetchApi(`/post/add-images`, "POST", body, getAccessToken())
+
+  return response
+}

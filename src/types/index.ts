@@ -28,6 +28,7 @@ export type IUser = {
   email: string;
   avatar: string;
   bio: string;
+  unique_id: string;
 };
 
 export type INewUser = {
@@ -43,7 +44,7 @@ export type IPost = {
   user_id: number;
   caption: string;
   user: PostUser;
-  media: PostMedia[];
+  media: string[];
   timestamp: string;
   _count: {
     likes: number;
@@ -57,6 +58,7 @@ type PostUser = {
   id: number;
   username: string;
   avatar: string;
+  isFollowed?: boolean
 }
 
 export type PostMedia = {

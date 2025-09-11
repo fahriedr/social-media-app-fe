@@ -32,3 +32,15 @@ export const getCurrentUser = async (token?: string | null) => {
 
     return response.data
 }
+
+export const followUser = async (id: number) => {
+    const response = await fetchApi(`/user/follow/${id}`, 'POST')
+
+    return response
+}
+
+export const unfollowUser = async (id: number) => {
+    const response = await fetchApi(`/user/unfollow/${id}`, 'POST')
+
+    return response
+}

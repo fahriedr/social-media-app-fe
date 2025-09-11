@@ -20,19 +20,22 @@ import { useCreatePost, useUpdatePost } from "@/lib/react-query/queries";
 import FileUploader from "../shared/FileUploader";
 import { INewPost, IPost, IUpdatePost } from "@/types";
 import Loader from "../shared/Loader";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { uploadFileHelper } from "@/lib/supabase/upload-file-helper";
+import { uploadImage } from "@/lib/api/post";
 
 type PostFormProps = {
   post?: INewPost | IPost;
   action: "Create" | "Update";
 };
 
+type EditableImage = File | string
+
 const PostForm = ({ post, action }: PostFormProps) => {
+
   const navigate = useNavigate();
   const { toast } = useToast();
   const { user } = useUserContext()
-  const [mediaUrls, setMediaUrls] = useState<string[]>([])
   const [isLoading, setIsLoading] = useState(false)
 
   const userId: number = +user.id
@@ -41,9 +44,13 @@ const PostForm = ({ post, action }: PostFormProps) => {
     resolver: zodResolver(PostValidation),
     defaultValues: {
       caption: post ? post.caption : "",
-      media: post ? post.media.map(data => data.link_url) : [],
+      media: post ? post.media : [],
     },
   });
+
+  const images = form.watch("media")
+
+  console.log(images, "images")
 
   // Query
   const { mutateAsync: createPost, isPending: isLoadingCreate } =
@@ -51,85 +58,141 @@ const PostForm = ({ post, action }: PostFormProps) => {
   const { mutateAsync: updatePost, isPending: isLoadingUpdate } =
     useUpdatePost();
 
-  const uploadMedia = async (value: z.infer<typeof PostValidation>) => {
-    try {
+  // const uploadMedia = async (value: z.infer<typeof PostValidation>) => {
+  //   try {
 
-      const uploadedFiles: string[] = []
+  //     const uploadedFiles: string[] = []
 
-      for (const file of value.media) {
+  //     for (const file of value.media) {
 
-        const uploadFile = await uploadFileHelper(userId, file, "post")
+  //       const uploadFile = await uploadFileHelper(userId, file, "post")
 
-        if (!uploadFile) {
-          return false
-        }
+  //       if (!uploadFile) {
+  //         return false
+  //       }
 
-        uploadedFiles.push(uploadFile)
+  //       uploadedFiles.push(uploadFile)
 
-      }
+  //     }
 
-      return uploadedFiles
+  //     return uploadedFiles
 
-    } catch (err) {
-      console.error("Form submit error:", err);
+  //   } catch (err) {
+  //     console.error("Form submit error:", err);
+  //   }
+
+  // }
+
+  const uploadMedia = async (url: string, file: File) => {
+
+    const uploadRes = await fetch(url, {
+      method: "PUT",
+      headers: {
+        'Content-Type': file.type
+      },
+      body: file
+    })
+
+    if (!uploadRes){
+      toast({title: "Something went wrong"})
     }
 
+    return 
   }
 
   // Handler
-  const handleSubmit = async (value: z.infer<typeof PostValidation>) => {
+  const onSubmit = async (value: z.infer<typeof PostValidation>) => {
+
+    const images = form.watch("media")
 
     setIsLoading(true)
 
-    const uploadFiles = await uploadMedia(value)
-
-    if (!uploadFiles || uploadFiles.length === 0) {
-      toast({
-        title: "Upload failed. Please try again.",
-      });
-      setIsLoading(false)
-    }
-
     if (action === "Create") {
+
+      const media = value.media.map(data => data.name?.split(".").pop())
+
       const post: INewPost = {
         caption: value.caption,
-        media: uploadFiles
+        media: media
       }
 
-      const newPost = await createPost(post)
+      const res = await createPost(post)
 
-      if (!newPost) {
-        toast({
-          title: `${action} post failed. Please try again.`,
-        });
+      const signedUrls = res.data.signedUrl
+
+      const pathMedia: string[] = []
+
+      for (const data of signedUrls ) {
+
+        const uploadRes = await uploadMedia(data.signedUrl, images[0])
+
+        pathMedia.push(data.path)
       }
-      navigate("/");
+
+      const updateMedia = await uploadImage(res.data.id, pathMedia)
+
+      console.log(updateMedia)
 
     } else {
-      // Update
-      const postUpdate: IUpdatePost = {
-        caption: value.caption,
-        media: uploadFiles
-      }
 
-      const updatedPost = await updatePost({post: postUpdate, postId: post?.id as number})
-
-      if (!updatedPost) {
-        toast({
-          title: `${action} post failed. Please try again.`,
-        });
-      }
-      setIsLoading(false)
     }
 
     setIsLoading(false)
+
     navigate("/");
+
+    // setIsLoading(true)
+
+    // const uploadFiles = await uploadMedia(value)
+
+    // if (!uploadFiles || uploadFiles.length === 0) {
+    //   toast({
+    //     title: "Upload failed. Please try again.",
+    //   });
+    //   setIsLoading(false)
+    // }
+
+    // if (action === "Create") {
+    //   const post: INewPost = {
+    //     caption: value.caption,
+    //     media: uploadFiles
+    //   }
+
+    //   const newPost = await createPost(post)
+
+    //   if (!newPost) {
+    //     toast({
+    //       title: `${action} post failed. Please try again.`,
+    //     });
+    //   }
+    //   navigate("/");
+
+    // } else {
+    //   // Update
+    //   const postUpdate: IUpdatePost = {
+    //     caption: value.caption,
+    //     media: uploadFiles
+    //   }
+
+    //   const updatedPost = await updatePost({post: postUpdate, postId: post?.id as number})
+
+    //   if (!updatedPost) {
+    //     toast({
+    //       title: `${action} post failed. Please try again.`,
+    //     });
+    //   }
+    //   setIsLoading(false)
+    // }
+
+    // setIsLoading(false)
+    // navigate("/");
   };
+  
 
   return (
     <Form {...form}>
       <form
-        onSubmit={form.handleSubmit(handleSubmit)}
+        onSubmit={form.handleSubmit(onSubmit)}
         className="flex flex-col gap-9 w-full max-w-5xl">
         <FormField
           control={form.control}
@@ -157,7 +220,7 @@ const PostForm = ({ post, action }: PostFormProps) => {
               <FormControl>
                 <FileUploader
                   fieldChange={field.onChange}
-                  media={post?.media.map(data => data.link_url) || []}
+                  media={post?.media.map(data => data) || []}
                   multiple={true}
                 />
               </FormControl>
