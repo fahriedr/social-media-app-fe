@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { FileWithPath, useDropzone } from 'react-dropzone'
 import { Button } from '@/components/ui'
 import { X } from "lucide-react"
+import { useToast } from "@/components/ui/use-toast"
 
 type FileUploaderProps = {
   fieldChange: (FILES: (File | string)[]) => void;
@@ -11,11 +12,23 @@ type FileUploaderProps = {
 
 
 const FileUploader = ({ fieldChange, media = [], multiple = false }: FileUploaderProps) => {
+
+  const {toast} = useToast()
   const [previews, setPreviews] = useState<string[]>(media || []);
   const [files, setFiles] = useState<(File | string)[]>(media);
 
   const onDrop = useCallback((acceptedFiles: FileWithPath[]) => {
     const newFiles = [...files, ...acceptedFiles];
+
+    if (newFiles.length > 3) {
+      toast({
+        title: "Maximum files exceeded",
+        description: "You can only upload up to 3 files per post.",
+        className: "z-50 fixed bottom-0 right-0 md:bottom-auto md:right-auto",
+        duration: 3000,
+      })
+      return;
+    }
 
     setFiles(newFiles)
     fieldChange(newFiles); // 👈 pass files back to form
@@ -24,7 +37,7 @@ const FileUploader = ({ fieldChange, media = [], multiple = false }: FileUploade
         ...acceptedFiles.map((file) => URL.createObjectURL(file)),
       ];
     setPreviews(newPreviews);
-  }, [fieldChange]);
+  }, [fieldChange, files, previews]);
 
   const { getRootProps, getInputProps } = useDropzone({
     onDrop,
@@ -41,6 +54,8 @@ const FileUploader = ({ fieldChange, media = [], multiple = false }: FileUploade
     setPreviews(updatedPreviews);
     fieldChange(updatedFiles); // ✅ still File|string[]
   };
+
+  console.log(files, "files")
 
   return (
     <div {...getRootProps()} className="flex flex-center flex-col bg-dark-3 rounded-xl cursor-pointer">

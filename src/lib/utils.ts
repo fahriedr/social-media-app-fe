@@ -3,6 +3,19 @@ import { twMerge } from "tailwind-merge";
 import { getAccessToken, setAccessToken } from "./tokenStore";
 import { API_CONFIG } from "./api/config";
 
+interface FetchApiOptions {
+  url: string;
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
+  body?: unknown;
+  customToken?: string | null;
+  retries?: number;
+}
+
+interface ApiError extends Error {
+  status?: number;
+  data?: unknown;
+}
+
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
@@ -65,55 +78,120 @@ export const fetchApi = async (
   body?: unknown,
   customToken?: string | null
 ) => {
-
-  const baseUrl = API_CONFIG.url
+  const baseUrl = API_CONFIG.url;
   let token = customToken ?? getAccessToken();
 
-  const makeRequest = async (authToken?: string | null) => {
-    const response = await fetch(`${baseUrl}${url}`, {
-      method,
-      headers: {
-        "Content-Type": "application/json",
-        ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
-      },
-      body: body ? JSON.stringify(body) : undefined,
-      credentials: "include", // sends cookies (needed for refresh)
-    });
+  const makeRequest = async (authToken?: string | null): Promise<Response> => {
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+      ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+    };
 
-    return response;
+    return fetch(`${baseUrl}${url}`, {
+      method,
+      headers,
+      body: body ? JSON.stringify(body) : undefined,
+      credentials: "include", // Sends cookies for session management
+    });
   };
 
-  let response = await makeRequest(token);
+  const handleUnauthorized = async (): Promise<string> => {
+    const refreshResponse = await fetch(`${baseUrl}/auth/refresh`, {
+      method: "POST",
+      credentials: "include", // Send HttpOnly cookie for refresh
+    });
 
-  // If unauthorized, try refresh
-  if (response.status === 401) {
-    try {
-      const refreshRes = await fetch(`${baseUrl}/auth/refresh`, {
-        method: "POST",
-        credentials: "include", // so HttpOnly cookie is sent
-      });
-
-      if (!refreshRes.ok) {
-        throw new Error("Refresh token expired");
-      }
-
-      const { accessToken: newToken } = await refreshRes.json();
-
-      // Save new token to context
-      setAccessToken(newToken);
-      token = newToken;
-
-      // Retry original request
-      response = await makeRequest(newToken);
-    } catch (error) {
-      throw new Error("Unauthorized - please log in again");
+    if (!refreshResponse.ok) {
+      throw new Error("Refresh token expired");
     }
-  }
 
-  if (!response.ok) {
-    const errorBody = await response.json().catch(() => ({}));
-    throw new Error(errorBody.message || "Request failed");
-  }
+    const { accessToken: newToken } = await refreshResponse.json();
+    setAccessToken(newToken);
 
-  return response.json();
+    return newToken;
+  };
+
+  const handleResponse = async (response: Response): Promise<any> => {
+    if (!response.ok) {
+      const errorBody = await response.json().catch(() => ({}));
+      const errorMessage = errorBody.message || "Request failed";
+      throw new Error(errorMessage);
+    }
+
+    return response.json();
+  };
+
+  try {
+    let response = await makeRequest(token);
+
+    // If unauthorized, handle token refresh and retry
+    if (response.status === 401) {
+      token = await handleUnauthorized();
+      response = await makeRequest(token);
+    }
+
+    return handleResponse(response);
+  } catch (error) {
+    // Centralized error handling
+    throw new Error(error instanceof Error ? error.message : "An error occurred");
+  }
 };
+
+// export const fetchApi = async (
+//   url: string,
+//   method: string,
+//   body?: unknown,
+//   customToken?: string | null
+// ) => {
+
+//   const baseUrl = API_CONFIG.url
+//   let token = customToken ?? getAccessToken();
+
+//   const makeRequest = async (authToken?: string | null) => {
+//     const response = await fetch(`${baseUrl}${url}`, {
+//       method,
+//       headers: {
+//         "Content-Type": "application/json",
+//         ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+//       },
+//       body: body ? JSON.stringify(body) : undefined,
+//       credentials: "include", // sends cookies (needed for refresh)
+//     });
+
+//     return response;
+//   };
+
+//   let response = await makeRequest(token);
+
+//   // If unauthorized, try refresh
+//   if (response.status === 401) {
+//     try {
+//       const refreshRes = await fetch(`${baseUrl}/auth/refresh`, {
+//         method: "POST",
+//         credentials: "include", // so HttpOnly cookie is sent
+//       });
+
+//       if (!refreshRes.ok) {
+//         throw new Error("Refresh token expired");
+//       }
+
+//       const { accessToken: newToken } = await refreshRes.json();
+
+//       // Save new token to context
+//       setAccessToken(newToken);
+//       token = newToken;
+
+//       // Retry original request
+//       response = await makeRequest(newToken);
+//     } catch (error) {
+//       throw new Error("Unauthorized - please log in again");
+//     }
+//   }
+
+//   if (!response.ok) {
+//     const errorBody = await response.json().catch(() => ({}));
+//     throw new Error(errorBody.message || "Request failed");
+//   }
+
+//   return response.json();
+// };

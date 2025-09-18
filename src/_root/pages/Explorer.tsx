@@ -60,10 +60,12 @@ const Explorer = () => {
           {isPostLoading && !posts ? (
             <Loader />
           ) : (
-            <ul className="flex flex-col flex-1 gap-9 w-auto">
-              {posts?.pages.map((page, pageIndex) =>
+            <ul className="flex flex-col flex-1 items-center gap-9 w-full">
+              {posts?.pages.map((page) =>
                 page.data.posts.map((post: IPost) => (
-                  <PostCard post={post} key={`${pageIndex}-${post.id}`} />
+                  <li key={post.id} className="w-full max-w-[468px] flex justify-center">
+                    <PostCard post={post} />
+                  </li>
                 ))
               )}
 

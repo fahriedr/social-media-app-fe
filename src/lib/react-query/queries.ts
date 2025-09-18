@@ -118,18 +118,19 @@ export const useCreatePost = () => {
 export const useGetPostById = (postId: number) => {
   return useQuery({
     queryKey: [QUERY_KEYS.GET_POST_BY_ID, postId],
-    queryFn: () => getPostById(postId),
-    // enabled: !!postId,
+    queryFn: async () => {
+      const response = await getPostById(postId);
+
+      if (!response) {
+        throw new Error("Post not found");
+      }
+
+      return response;
+    },
+    retry: false, // Disable retries entirely
+    enabled: !!postId, // Prevent query if postId is falsy
   });
 };
-
-// export const useGetUserPosts = (userId?: string) => {
-//   return useQuery({
-//     queryKey: [QUERY_KEYS.GET_USER_POSTS, userId],
-//     queryFn: () => getUserPosts(userId),
-//     enabled: !!userId,
-//   });
-// };
 
 export const useUpdatePost = () => {
   const queryClient = useQueryClient();

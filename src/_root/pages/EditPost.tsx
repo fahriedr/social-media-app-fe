@@ -1,12 +1,22 @@
 import PostForm from '@/components/forms/PostForm'
+import { useToast } from '@/components/ui';
 import { useGetPostById } from '@/lib/react-query/queries'
 import { Loader } from 'lucide-react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 
 const EditPost = () => {
+
+  const { toast } = useToast();
+
+  const navigate = useNavigate();
   const { id } = useParams() as { id: number | any };
 
-  const {data: post, isPending} = useGetPostById(id)
+  const {data: post, isPending, isError, error} = useGetPostById(id)
+
+  if (isError) {
+    toast({title: error.message, duration: 3000})
+    navigate("/")
+  }
 
   return (
     <div className='flex flex-1'>
