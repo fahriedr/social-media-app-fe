@@ -5,6 +5,7 @@ import Carousel from './Carousel';
 import PostStats from './PostStats';
 import { useUserContext } from '@/context/AuthContext';
 import { useFollowUser, useUnfollowUser } from '@/lib/react-query/queries';
+import { Skeleton } from '@/components/ui/skeleton'
 
 type PostCardProps = {
     post: IPost;
@@ -82,14 +83,21 @@ const PostCard = ({ post }: PostCardProps) => {
 
                 <Carousel
                     items={post.media.map((mediaItem, index) => (
-                        <img
-                            key={index}
-                            src={mediaItem || "assets/icons/profile-placeholder.svg"}
-                            alt="post image"
-                            className="h-auto w-full object-contain bg-black"
-                        />
+                        <>
+                            { mediaItem ?
+                                <img
+                                    key={index}
+                                    src={mediaItem || "assets/icons/profile-placeholder.svg"}
+                                    alt="post image"
+                                    className="h-auto w-full object-contain bg-black"
+                                />
+                                : 
+                                <Skeleton className="h-auto w-full object-contain" />
+                            }
+                        </>
                     ))}
                 />
+                
 
                 <div className='px-4'>
                     <PostStats post={post}/>

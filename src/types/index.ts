@@ -29,7 +29,7 @@ export type IUser = {
   email: string;
   avatar: string;
   bio: string;
-  unique_id: string;
+  unique_id?: string;
 };
 
 export type INewUser = {

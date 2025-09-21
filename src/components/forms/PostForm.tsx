@@ -173,11 +173,7 @@ const PostForm = ({ post, action }: PostFormProps) => {
             }
           }
 
-          // 4. Update post with combined media paths (existing + new)
-          if (!post?.id) {
-            throw new Error("Post ID is required for updates");
-          }
-          await uploadImage(post.id, finalMediaPaths);
+
         } else {
           // No new files, just update caption and keep existing media
           const updatePostData: IUpdatePost = {
