@@ -50,8 +50,6 @@ const Explorer = () => {
     );
   }
 
-  console.log(posts, "data")
-
   return (
     <div className="flex flex-1 w-full">
       <div className="home-container">

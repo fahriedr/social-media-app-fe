@@ -55,8 +55,6 @@ const FileUploader = ({ fieldChange, media = [], multiple = false }: FileUploade
     fieldChange(updatedFiles); // ✅ still File|string[]
   };
 
-  console.log(files, "files")
-
   return (
     <div {...getRootProps()} className="flex flex-center flex-col bg-dark-3 rounded-xl cursor-pointer">
       <input {...getInputProps()} className="cursor-pointer" />

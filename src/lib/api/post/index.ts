@@ -37,7 +37,6 @@ export const getRecentPosts = async () => {
 };
 
 export const getInfinitePosts = async (page: number) => {
-  console.log(page, "page")
   const response = await fetchApi(`/post/explorer?page=${page}`, "GET", null, getAccessToken())
 
   return response

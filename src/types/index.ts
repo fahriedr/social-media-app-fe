@@ -18,7 +18,8 @@ export type INewPost = {
 
 export type IUpdatePost = {
   caption: string;
-  media: string[]
+  media: string[];
+  new_media?: string[];
 };
 
 export type IUser = {
