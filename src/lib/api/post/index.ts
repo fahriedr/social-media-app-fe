@@ -11,7 +11,7 @@ export const createPost = async (post: INewPost) => {
 }
 
 export const getPostById = async (postId: number) => {
-  const response = await fetchApi(`/post/${postId}`, "GET", null, getAccessToken())
+  const response = await fetchApi(`/post/detail/${postId}`, "GET", null, getAccessToken())
 
   return response.response.post
 }
@@ -66,6 +66,12 @@ export const deleteBookmarkPost = async (id: number) => {
   return response
 }
 
+export const getBookmarkedPosts = async () => {
+  const response = await fetchApi(`/post/bookmarks`, "GET", null, getAccessToken())
+
+  return response.data.posts
+}
+
 export const uploadImage = async (postId: number, path: string[]) => {
 
   const body = {
@@ -76,4 +82,32 @@ export const uploadImage = async (postId: number, path: string[]) => {
   const response = await fetchApi(`/post/add-images`, "POST", body, getAccessToken())
 
   return response
+}
+
+export const getComments = async (postId: number) => {
+  const response = await fetchApi(`/comment/${postId}`, "GET", null, getAccessToken())
+
+  return response.data
+}
+
+export const createComment = async (postId: number, content: string) => {
+  const response = await fetchApi(`/comment/create`, "POST", content , getAccessToken())
+
+  return response
+}
+
+export const deleteComment = async (commentId: number) => {
+  const response = await fetchApi(`/comment/${commentId}`, "DELETE", null, getAccessToken())
+
+  return response
+}
+
+export const getUserPosts = async (userId: number) => {
+
+  console.log(userId, "user id")
+  const response = await fetchApi(`/post/user/${userId}`, "GET", null, getAccessToken())
+
+  console.log(response, "user posts")
+
+  return response.data.posts
 }

@@ -1,6 +1,7 @@
 // import { useToast } from "@/components/ui/use-toast";
 import Loader from "@/components/shared/Loader";
 import PostCard from "@/components/shared/PostCard";
+import SuggestPeople from "@/components/shared/SuggestPeople";
 import { useGetRecentPosts } from "@/lib/react-query/queries";
 import { IPost } from "@/types";
 // import { useGetRecentPosts, useGetUsers } from "@/lib/react-query/queries";
@@ -44,6 +45,9 @@ const Home = () => {
             </ul>
           )}
         </div>
+      </div>
+      <div className="hidden xl:flex flex-col w-72 2xl:w-465 px-2 mx-16 py-10 gap-10 ">
+        <SuggestPeople withHeader={true} />
       </div>
     </div>
   );

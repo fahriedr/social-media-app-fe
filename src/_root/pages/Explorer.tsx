@@ -1,5 +1,6 @@
 import Loader from '@/components/shared/Loader';
 import PostCard from '@/components/shared/PostCard';
+import SuggestPeople from '@/components/shared/SuggestPeople';
 import { useGetInfinitePost } from '@/lib/react-query/queries';
 import { IPost } from '@/types';
 import { useEffect, useRef } from 'react';
@@ -74,6 +75,9 @@ const Explorer = () => {
             </ul>
           )}
         </div>
+      </div>
+      <div className="hidden xl:flex flex-col w-72 2xl:w-465 px-2 mx-16 py-10 gap-10 ">
+        <SuggestPeople withHeader={true} />
       </div>
     </div>
   );

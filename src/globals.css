@@ -161,24 +161,215 @@
   }
 
   /* Post Details */
-  .post_details-container {
-    @apply flex flex-col flex-1 gap-10 overflow-scroll py-10 px-5 md:p-14 custom-scrollbar items-center;
+  .post-details-container {
+    @apply flex flex-col flex-1 overflow-hidden bg-dark-1;
   }
 
-  .post_details-card {
-    @apply bg-dark-2 w-full max-w-5xl rounded-[30px] flex-col flex xl:flex-row border border-dark-4 xl:rounded-l-[24px];
+  .post-details-loading {
+    @apply flex-center w-full h-full;
   }
 
-  .post_details-img {
-    @apply h-80 lg:h-[480px] xl:w-[48%] rounded-t-[30px] xl:rounded-l-[24px] xl:rounded-tr-none object-cover p-5 bg-dark-1;
+  .post-details-error {
+    @apply flex-center w-full h-full p-8;
   }
 
-  .post_details-info {
-    @apply bg-dark-2 flex flex-col gap-5 lg:gap-7 flex-1 items-start p-8 rounded-[30px];
+  .error-content {
+    @apply flex flex-col items-center gap-4 text-center max-w-md;
   }
 
-  .post_details-delete_btn {
-    @apply p-0 flex gap-3 hover:bg-transparent hover:text-light-1  text-light-1 small-medium lg:base-medium;
+  .error-icon {
+    @apply w-16 h-16 opacity-50;
+  }
+
+  .error-title {
+    @apply text-2xl font-semibold text-light-1;
+  }
+
+  .error-message {
+    @apply text-light-3 leading-relaxed;
+  }
+
+  .post-details-wrapper {
+    @apply flex flex-col h-full;
+  }
+
+  .post-details-header {
+    @apply flex items-center justify-between p-4 border-b border-dark-4 bg-dark-2;
+  }
+
+  .back-button {
+    @apply w-10 h-10 flex-center rounded-full hover:bg-dark-3 transition-colors;
+  }
+
+  .page-title {
+    @apply text-lg font-semibold text-light-1;
+  }
+
+  .header-spacer {
+    @apply w-10;
+  }
+
+  .post-details-content {
+    @apply flex-1 overflow-hidden;
+  }
+
+  /* Mobile Layout */
+  .mobile-layout {
+    @apply flex flex-col h-full;
+  }
+
+  .post-header {
+    @apply flex items-center justify-between p-4 bg-dark-2 border-b border-dark-4;
+  }
+
+  .user-info {
+    @apply flex items-center gap-3;
+  }
+
+  .user-avatar {
+    @apply w-8 h-8 rounded-full object-cover;
+  }
+
+  .user-details {
+    @apply flex flex-col;
+  }
+
+  .username {
+    @apply text-sm font-semibold text-light-1;
+  }
+
+  .timestamp {
+    @apply text-xs text-light-3;
+  }
+
+  .post-actions {
+    @apply flex items-center gap-2;
+  }
+
+  .action-button {
+    @apply w-9 h-9 flex-center rounded-full hover:bg-dark-3 transition-colors;
+  }
+
+  .delete-button:hover {
+    @apply bg-red/10;
+  }
+
+  .post-media {
+    @apply relative bg-black;
+  }
+
+  .media-image {
+    @apply w-full max-h-[70vh] object-contain;
+  }
+
+  .post-stats-section {
+    @apply px-4 py-3 border-b border-dark-4;
+  }
+
+  .post-caption {
+    @apply px-4 py-3 border-b border-dark-4;
+  }
+
+  .caption-username {
+    @apply font-semibold text-light-1 hover:text-light-2 transition-colors mr-2;
+  }
+
+  .caption-text {
+    @apply text-light-1 leading-relaxed;
+  }
+
+  .comments-section {
+    @apply flex-1 overflow-hidden;
+  }
+
+  /* Desktop Layout */
+  .desktop-layout {
+    @apply w-full max-w-6xl mx-auto bg-dark-2 border border-dark-4 rounded-lg overflow-hidden;
+  }
+
+  .media-section {
+    @apply flex-1 bg-black flex-center;
+  }
+
+  .desktop-media-image {
+    @apply max-w-full max-h-[80vh] object-contain;
+  }
+
+  .info-section {
+    @apply w-96 flex flex-col border-l border-dark-4;
+  }
+
+  .desktop-post-header {
+    @apply flex items-center justify-between p-4 border-b border-dark-4;
+  }
+
+  .desktop-user-info {
+    @apply flex items-center gap-3;
+  }
+
+  .desktop-user-avatar {
+    @apply w-10 h-10 rounded-full object-cover;
+  }
+
+  .desktop-user-details {
+    @apply flex flex-col;
+  }
+
+  .desktop-username {
+    @apply text-sm font-semibold text-light-1;
+  }
+
+  .desktop-timestamp {
+    @apply text-xs text-light-3;
+  }
+
+  .desktop-post-actions {
+    @apply flex items-center gap-2;
+  }
+
+  .desktop-action-button {
+    @apply w-8 h-8 flex-center rounded-full hover:bg-dark-3 transition-colors;
+  }
+
+  .desktop-post-caption {
+    @apply p-4 border-b border-dark-4;
+  }
+
+  .desktop-caption-username {
+    @apply font-semibold text-light-1 hover:text-light-2 transition-colors mr-2;
+  }
+
+  .desktop-caption-text {
+    @apply text-light-1 leading-relaxed;
+  }
+
+  .desktop-comments-section {
+    @apply flex-1 overflow-hidden border-b border-dark-4;
+  }
+
+  .desktop-post-stats {
+    @apply p-4;
+  }
+
+  /* Delete Modal */
+  .delete-modal-overlay {
+    @apply fixed inset-0 bg-black/50 flex-center z-50 p-4;
+  }
+
+  .delete-modal {
+    @apply bg-dark-2 rounded-2xl p-6 max-w-sm w-full border border-dark-4;
+  }
+
+  .delete-modal-title {
+    @apply text-lg font-semibold text-light-1 mb-3;
+  }
+
+  .delete-modal-message {
+    @apply text-light-3 mb-6 leading-relaxed;
+  }
+
+  .delete-modal-actions {
+    @apply flex gap-3 justify-end;
   }
 
   /* Profile */
@@ -298,6 +489,48 @@
   --swiper-pagination-color: #877EFF;
 }
 
+/* Swiper pagination dots customization */
+.custom-swiper-pagination .swiper-pagination-bullet {
+  background: rgba(255, 255, 255, 0.4) !important; /* Inactive dot color - semi-transparent white */
+  width: 8px !important;
+  height: 8px !important;
+  opacity: 1 !important;
+  margin: 0 4px !important;
+  transition: all 0.3s ease !important;
+  border-radius: 50% !important;
+}
+
+.custom-swiper-pagination .swiper-pagination-bullet-active {
+  background: #877EFF !important; /* Active dot color - your primary color */
+  width: 12px !important;
+  height: 8px !important;
+  border-radius: 4px !important; /* Makes it more oval when active */
+}
+
+/* Also target default pagination in case custom element isn't working */
+.swiper-pagination-bullet {
+  background: rgba(255, 255, 255, 0.4) !important;
+  width: 8px !important;
+  height: 8px !important;
+  opacity: 1 !important;
+  margin: 0 4px !important;
+  transition: all 0.3s ease !important;
+  border-radius: 50% !important;
+}
+
+.swiper-pagination-bullet-active {
+  background: #877EFF !important;
+  width: 12px !important;
+  height: 8px !important;
+  border-radius: 4px !important;
+}
+
+/* Position pagination at bottom */
+.swiper-pagination {
+  bottom: 10px !important;
+  position: absolute !important;
+}
+
 /* Arrow button wrapper */
 .swiper-button-next,
 .swiper-button-prev {
@@ -377,4 +610,47 @@
 }
 .IconButton:focus {
 	box-shadow: 0 0 0 2px var(--violet-7);
+}
+
+/* Custom Scrollbar for Comments */
+.scrollbar-thin {
+  scrollbar-width: thin;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background-color: #1f1f22;
+  border-radius: 3px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background-color: #2f2f32;
+}
+
+.scrollbar-track-dark-3::-webkit-scrollbar-track {
+  background: #1f1f22;
+}
+
+.scrollbar-thumb-dark-4::-webkit-scrollbar-thumb {
+  background: #2f2f32;
+}
+
+/* Profile Page Styles */
+.profile-container {
+  @apply flex flex-1;
+}
+
+.profile-inner_container {
+  @apply flex flex-col flex-1 items-center gap-10 overflow-scroll py-10 px-5 md:px-8 lg:p-14 custom-scrollbar;
+}
+
+.profile-header {
+  @apply w-full max-w-4xl;
 }

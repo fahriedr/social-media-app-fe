@@ -89,10 +89,10 @@ const PostCard = ({ post }: PostCardProps) => {
                                     key={index}
                                     src={mediaItem || "assets/icons/profile-placeholder.svg"}
                                     alt="post image"
-                                    className="h-auto w-full object-contain bg-black"
+                                    className="w-full h-auto max-h-[480px] min-h-[300px] object-cover bg-black"
                                 />
                                 : 
-                                <Skeleton className="h-auto w-full object-contain" />
+                                <Skeleton className="w-full h-[300px] object-contain" />
                             }
                         </>
                     ))}

@@ -9,25 +9,29 @@ type CarouselProps = {
 
 const Carousel = ({ items }: CarouselProps) => {
     return (
-        <div className="w-full max-w-[468px] mx-auto overflow-hidden shadow-md bg-black relative">
+        <div className="w-full overflow-hidden bg-black relative">
             <Swiper
                 spaceBetween={0}
                 slidesPerView={1}
                 modules={[Navigation, Pagination]}
-                pagination={{ clickable: true, el: ".custom-swiper-pagination" }}
+                pagination={{ 
+                    clickable: true,
+                    dynamicBullets: false,
+                }}
                 navigation
-                className="relative"
+                className="relative pb-10"
+                style={{
+                    '--swiper-pagination-bottom': '0px',
+                } as React.CSSProperties}
             >
                 {items.map((item, idx) => (
                     <SwiperSlide key={idx}>
-                        <div className="flex items-center justify-center bg-black">
+                        <div className="flex items-center justify-center bg-black w-full">
                             {item}
                         </div>
                     </SwiperSlide>
                 ))}
             </Swiper>
-
-            <div className="custom-swiper-pagination flex justify-center mt-2"></div>
         </div>
     );
 };

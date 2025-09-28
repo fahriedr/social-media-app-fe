@@ -30,6 +30,7 @@ export type IUser = {
   avatar: string;
   bio: string;
   unique_id?: string;
+  isFollowed?: boolean;
 };
 
 export type INewUser = {
@@ -66,4 +67,28 @@ export type PostMedia = {
   id: number;
   link_url: string;
   timestamp: string;
+}
+
+export interface SuggestedUser {
+    id: number
+    username: string
+    name: string
+    avatar: string
+    isFollowed?: boolean
+    bio?: string
+}
+
+export interface IComment {
+    id: number
+    content: string
+    timestamp: string
+    user: {
+        id: number
+        username: string
+        avatar: string
+    }
+}
+
+export interface INewComment {
+    content: string
 }

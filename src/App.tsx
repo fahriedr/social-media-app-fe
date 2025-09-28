@@ -4,11 +4,10 @@ import SigninForm from './_auth/forms/SigninForm'
 import SignupForm from './_auth/forms/SignupForm'
 import AuthLayout from './_auth/AuthLayout'
 import RootLayout from './_root/RootLayout'
-import { Home } from './_root/pages'
+import { Home, People } from './_root/pages'
 import { Toaster } from '@/components/ui/toaster'
 import Explorer from './_root/pages/Explorer'
 import Saved from './_root/pages/Saved'
-import AllUsers from './_root/pages/AllUsers'
 import CreatePost from './_root/pages/CreatePost'
 import EditPost from './_root/pages/EditPost'
 import PostDetails from './_root/pages/PostDetails'
@@ -33,7 +32,7 @@ const App = () => {
                 <Route index element={<Home/>}/>
                 <Route path='/explore' element={<Explorer/>}/>
                 <Route path='/saved' element={<Saved/>}/>
-                <Route path='/all-users' element={<AllUsers/>}/>
+                <Route path='/people' element={<People/>}/>
                 <Route path='/create-post' element={<CreatePost/>}/>
                 <Route path='/update-post/:id' element={<EditPost/>}/>
                 <Route path='/post/:id' element={<PostDetails/>}/>

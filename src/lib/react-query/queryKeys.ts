@@ -6,6 +6,8 @@ export enum QUERY_KEYS {
   GET_CURRENT_USER = "getCurrentUser",
   GET_USERS = "getUsers",
   GET_USER_BY_ID = "getUserById",
+  GET_USER_STATS = "getUserStats",
+  GET_SUGGESTED_USERS = "getSuggestedUsers",
 
   // POST KEYS
   GET_POSTS = "getPosts",
@@ -14,6 +16,8 @@ export enum QUERY_KEYS {
   GET_POST_BY_ID = "getPostById",
   GET_USER_POSTS = "getUserPosts",
   GET_FILE_PREVIEW = "getFilePreview",
+  GET_BOOKMARKED_POSTS = "getBookmarkedPosts",
+  GET_COMMENTS = "getComments",
 
   //  SEARCH KEYS
   SEARCH_POSTS = "getSearchPosts",

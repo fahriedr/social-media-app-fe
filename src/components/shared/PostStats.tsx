@@ -51,18 +51,20 @@ const PostStats = ({ post }: PostStatsProps) => {
                         />
                         <p className='text-sm'>{post._count.likes || 0}</p>
                     </div>
-                    <div className='flex flex-row gap-2 cursor-pointer'>
+                    <div className='flex flex-row gap-1 items-center'>
                         <Dialog.Root modal={true}>
                             <Dialog.Trigger asChild>
                                 <img
                                     src='/assets/icons/chat.svg'
-                                    alt='like'
+                                    alt='comments'
                                     width={20}
                                     height={20}
+                                    className='cursor-pointer'
                                 />
                             </Dialog.Trigger>
-                            <Modal/>
+                            <Modal postId={post.id} commentsCount={post._count.comments} />
                         </Dialog.Root>
+                        <p className='text-sm'>{post._count.comments || 0}</p>
                     </div>
                 </div>
                 <div className='flex flex-row gap-2'>

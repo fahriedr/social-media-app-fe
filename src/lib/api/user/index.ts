@@ -44,3 +44,21 @@ export const unfollowUser = async (id: number) => {
 
     return response
 }
+
+export const getSuggestedUsers = async (limit: number = 5) => {
+    const response = await fetchApi(`/user/suggested?limit=${limit}`, 'GET')
+
+    return response
+}
+
+export const getUserById = async (userId: number) => {
+    const response = await fetchApi(`/user/detail/${userId}`, 'GET')
+
+    return response.data
+}
+
+export const getUserStats = async (userId: number) => {
+    const response = await fetchApi(`/user/${userId}/stats`, 'GET')
+
+    return response.data
+}

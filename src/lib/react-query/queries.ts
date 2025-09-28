@@ -8,12 +8,15 @@ import {
 import {
   createUserAccount,
   followUser,
+  getSuggestedUsers,
+  getUserById,
+  getUserStats,
   signInAccount,
   signOutAccount,
   unfollowUser
 } from "@/lib/api/user"
 import { INewPost, INewUser, IUpdatePost } from "@/types";
-import { bookmarkPost, createPost, deleteBookmarkPost, deletePost, getInfinitePosts, getPostById, getRecentPosts, likePost, unlikePost, updatePost } from "../api/post";
+import { bookmarkPost, createComment, createPost, deleteBookmarkPost, deleteComment, deletePost, getBookmarkedPosts, getComments, getInfinitePosts, getPostById, getRecentPosts, getUserPosts, likePost, unlikePost, updatePost } from "../api/post";
 import { QUERY_KEYS } from "./queryKeys";
 import { toast } from "@/components/ui";
 
@@ -232,6 +235,9 @@ export const useBookmarkPost = () => {
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.GET_INFINITE_POSTS],
       });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.GET_BOOKMARKED_POSTS],
+      });
     },
   });
 };
@@ -252,6 +258,9 @@ export const useDeleteBookmarkPost = () => {
       });
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.GET_INFINITE_POSTS],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.GET_BOOKMARKED_POSTS],
       });
     },
   });
@@ -300,9 +309,97 @@ export const useUnfollowUser = () => {
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.GET_INFINITE_POSTS],
       });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.GET_SUGGESTED_USERS],
+      });
     },
   })
 }
+
+export const useGetSuggestedUsers = () => {
+  return useQuery({
+    queryKey: [QUERY_KEYS.GET_SUGGESTED_USERS],
+    queryFn: () => getSuggestedUsers(5),
+  });
+};
+
+export const useGetBookmarkedPosts = () => {
+  return useQuery({
+    queryKey: [QUERY_KEYS.GET_BOOKMARKED_POSTS],
+    queryFn: getBookmarkedPosts,
+  });
+};
+
+// ============================================================
+// COMMENT QUERIES
+// ============================================================
+
+export const useGetComments = (postId: number) => {
+  return useQuery({
+    queryKey: [QUERY_KEYS.GET_COMMENTS, postId],
+    queryFn: () => getComments(postId),
+    enabled: !!postId,
+  });
+};
+
+export const useCreateComment = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ postId, content }: { postId: number; content: any }) =>
+      createComment(postId, content),
+    onSuccess: (_, { postId }) => {
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.GET_COMMENTS, postId],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.GET_RECENT_POSTS],
+      });
+    },
+  });
+};
+
+export const useDeleteComment = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (commentId: number) => deleteComment(commentId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.GET_COMMENTS],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.GET_RECENT_POSTS],
+      });
+    },
+  });
+};
+
+// ============================================================
+// USER PROFILE QUERIES
+// ============================================================
+
+export const useGetUserById = (userId: number) => {
+  return useQuery({
+    queryKey: [QUERY_KEYS.GET_USER_BY_ID, userId],
+    queryFn: () => getUserById(userId),
+    enabled: !!userId,
+  });
+};
+
+export const useGetUserStats = (userId: number) => {
+  return useQuery({
+    queryKey: [QUERY_KEYS.GET_USER_STATS, userId],
+    queryFn: () => getUserStats(userId),
+    enabled: !!userId,
+  });
+};
+
+export const useGetUserPosts = (userId: number) => {
+  return useQuery({
+    queryKey: [QUERY_KEYS.GET_USER_POSTS, userId],
+    queryFn: () => getUserPosts(userId),
+    enabled: !!userId,
+  });
+};
 // export const useGetCurrentUser = () => {
 //   return useQuery({
 //     queryKey: [QUERY_KEYS.GET_CURRENT_USER],
