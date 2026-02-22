@@ -1,8 +1,12 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { FileWithPath, useDropzone } from 'react-dropzone'
 import { Button } from '@/components/ui'
 import { X } from "lucide-react"
 import { useToast } from "@/components/ui/use-toast"
+import { getExtentionFile } from '@/lib/utils'
+import { getPresignedUrl } from '@/lib/aws/helper'
+import { useUploadStore } from '@/lib/store/useUploadStore'
+import { useUserContext } from '@/context/AuthContext'
 
 type FileUploaderProps = {
   fieldChange: (FILES: (File | string)[]) => void;
@@ -10,14 +14,15 @@ type FileUploaderProps = {
   multiple: boolean
 }
 
-
 const FileUploader = ({ fieldChange, media = [], multiple = false }: FileUploaderProps) => {
 
-  const {toast} = useToast()
+  const { toast } = useToast()
   const [previews, setPreviews] = useState<string[]>(media || []);
-  const [files, setFiles] = useState<(File | string)[]>(media);
+  const [files, setFiles] = useState<(File | string)[]>(media)
+  const { addPresignedUrl, removePresignedUrl: removeUrlFromStore, clearPresignedUrls } = useUploadStore();
+  const { user } = useUserContext();
 
-  const onDrop = useCallback((acceptedFiles: FileWithPath[]) => {
+  const onDrop = useCallback(async (acceptedFiles: FileWithPath[]) => {
     const newFiles = [...files, ...acceptedFiles];
 
     if (newFiles.length > 3) {
@@ -30,14 +35,25 @@ const FileUploader = ({ fieldChange, media = [], multiple = false }: FileUploade
       return;
     }
 
+    for (const file of acceptedFiles) {
+      const fileName = file.name;
+      const fileExtention = getExtentionFile(fileName);
+      const contentType = `image/${fileExtention}`;
+
+      const result = await getPresignedUrl(contentType, user?.id, 'posts');
+      if (result.url && result.key) {
+        addPresignedUrl(result.url, result.key);
+      }
+    }
+
     setFiles(newFiles)
-    fieldChange(newFiles); // 👈 pass files back to form
+    fieldChange(newFiles); // pass files back to form
     const newPreviews = [
-        ...previews,
-        ...acceptedFiles.map((file) => URL.createObjectURL(file)),
-      ];
+      ...previews,
+      ...acceptedFiles.map((file) => URL.createObjectURL(file)),
+    ];
     setPreviews(newPreviews);
-  }, [fieldChange, files, previews]);
+  }, [fieldChange, files, previews, addPresignedUrl, toast]);
 
   const { getRootProps, getInputProps } = useDropzone({
     onDrop,
@@ -52,7 +68,8 @@ const FileUploader = ({ fieldChange, media = [], multiple = false }: FileUploade
 
     setFiles(updatedFiles);
     setPreviews(updatedPreviews);
-    fieldChange(updatedFiles); // ✅ still File|string[]
+    removeUrlFromStore(index);
+    fieldChange(updatedFiles); // still File|string[]
   };
 
   return (

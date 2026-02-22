@@ -16,7 +16,7 @@ export const INITIAL_USER: IUser = {
 const INITIAL_STATE = {
   accessToken: null,
   user: INITIAL_USER,
-  isLoading: false,
+  isLoading: true,
   isAuthenticated: false,
   setUser: () => { },
   setIsAuthenticated: () => { },
@@ -41,7 +41,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const [user, setUser] = useState<IUser>(INITIAL_USER);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [accessToken, setAccessToken] = useState<string | null>(null);
 
   useEffect(() => {
@@ -60,7 +60,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     } catch (err) {
       console.log("User not authenticated:", err);
+      // Reset state on auth failure
+      setUser(INITIAL_USER);
+      setIsAuthenticated(false);
+      setAccessToken(null);
       navigate("/sign-in");
+    } finally {
+      setIsLoading(false);
     }
   };
 

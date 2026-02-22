@@ -13,7 +13,7 @@ export const createPost = async (post: INewPost) => {
 export const getPostById = async (postId: number) => {
   const response = await fetchApi(`/post/detail/${postId}`, "GET", null, getAccessToken())
 
-  return response.response.post
+  return response.data
 }
 
 export const updatePost = async (post: IUpdatePost, postId: number) => {
@@ -91,7 +91,7 @@ export const getComments = async (postId: number) => {
 }
 
 export const createComment = async (postId: number, content: string) => {
-  const response = await fetchApi(`/comment/create`, "POST", content , getAccessToken())
+  const response = await fetchApi(`/comment/create`, "POST", content, getAccessToken())
 
   return response
 }

@@ -39,21 +39,22 @@ const Comments = ({ postId }: CommentsProps) => {
   }
 
   return (
-    <div className="flex flex-col h-full max-h-[70vh] sm:max-h-[60vh]">
+    <div className="flex flex-col h-full max-h-[70vh] sm:max-h-[80vh]">
       {/* Comment Input Form - Moved to Top */}
       <div className="border-b border-dark-4 pb-3 sm:pb-4 mb-2 px-4 justify-center">
         <form onSubmit={handleSubmitComment} className="flex gap-2.5 sm:gap-3 items-end">
           {/* User Avatar */}
-          <div className="flex-shrink-0 mb-0.5 sm:mb-1">
-            <img
-              src={user.avatar || "/assets/icons/profile-placeholder.svg"}
-              alt="Your avatar"
-              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover"
-            />
-          </div>
+          
           
           {/* Input Container */}
-          <div className="flex-1 flex gap-2 items-end mt-4">
+          <div className="flex-1 flex gap-2 items-center mt-4">
+            <div className="flex-shrink-0 mb-0.5 sm:mb-1">
+              <img
+                src={user?.avatar || "/assets/icons/profile-placeholder.svg"}
+                alt="Your avatar"
+                className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover"
+              />
+            </div>
             <div className="flex-1 relative">
               <textarea
                 value={newComment}
@@ -111,7 +112,7 @@ const Comments = ({ postId }: CommentsProps) => {
       </div>
 
       {/* Comments List - Now Below the Form */}
-      <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-track-dark-3 scrollbar-thumb-dark-4 px-1">
+      <div className="flex-1 overflow-y-scroll scrollbar-thin scrollbar-track-dark-3 scrollbar-thumb-dark-4 px-1">
         {isLoading ? (
           <div className="flex justify-center items-center py-8 sm:py-12">
             <Loader />
@@ -151,7 +152,7 @@ const Comments = ({ postId }: CommentsProps) => {
                       </span>
                       
                       {/* Delete button for own comments */}
-                      {user.id === comment.user.id.toString() && (
+                      {user?.id === String(comment.user.id) && (
                         <button
                           onClick={() => handleDeleteComment(comment.id)}
                           className="opacity-0 group-hover:opacity-100 sm:opacity-100 text-light-4 hover:text-red-500 text-xs font-medium px-2 py-1 rounded-md hover:bg-red-500/10 transition-all duration-200"

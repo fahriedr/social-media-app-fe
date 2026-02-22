@@ -9,7 +9,7 @@ type CarouselProps = {
 
 const Carousel = ({ items }: CarouselProps) => {
     return (
-        <div className="w-full overflow-hidden bg-black relative">
+        <div className="w-full h-full overflow-hidden bg-black relative">
             <Swiper
                 spaceBetween={0}
                 slidesPerView={1}
@@ -19,14 +19,15 @@ const Carousel = ({ items }: CarouselProps) => {
                     dynamicBullets: false,
                 }}
                 navigation
-                className="relative pb-10"
+                className="w-full h-full relative pb-10"
                 style={{
                     '--swiper-pagination-bottom': '0px',
+                    height: '100%'
                 } as React.CSSProperties}
             >
                 {items.map((item, idx) => (
-                    <SwiperSlide key={idx}>
-                        <div className="flex items-center justify-center bg-black w-full">
+                    <SwiperSlide key={idx} className="h-full">
+                        <div className="flex items-center justify-center bg-black w-full h-full">
                             {item}
                         </div>
                     </SwiperSlide>

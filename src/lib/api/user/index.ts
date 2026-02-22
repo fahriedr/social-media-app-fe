@@ -15,9 +15,11 @@ export const signInAccount = async (user: { username: string; password: string }
 }
 
 export const refreshToken = async () => {
-    const response = await fetchApi('/auth/refresh', 'POST')
+    // Use skipRefresh=true to prevent infinite loop if refresh fails
+    const response = await fetchApi('/auth/refresh', 'POST', undefined, null, true)
 
-    return response
+    // Extract the token from response (response structure: { data: { accessToken: "..." } })
+    return response.data?.accessToken || response.accessToken
 }
 
 
@@ -46,7 +48,7 @@ export const unfollowUser = async (id: number) => {
 }
 
 export const getSuggestedUsers = async (limit: number = 5) => {
-    const response = await fetchApi(`/user/suggested?limit=${limit}`, 'GET')
+    const response = await fetchApi(`/user/suggestions?limit=${limit}`, 'GET')
 
     return response
 }

@@ -1,20 +1,38 @@
 import { sidebarLinks } from '@/constants';
 import { useUserContext } from '@/context/AuthContext';
-import { useSignOutAccount } from '@/lib/react-query/queries';
+import { INITIAL_USER } from '@/context/AuthContext';
+import { getAccessToken, setAccessToken } from '@/lib/tokenStore';
+import { API_CONFIG } from '@/config/storage';
 import { INavLink } from '@/types';
-import React, { useEffect } from 'react'
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { Button } from '../ui';
 
 const LeftSidebar = () => {
   const { pathname } = useLocation()
   const navigate = useNavigate();
-  const { user } = useUserContext();
-  const { mutate: signOut, isSuccess } = useSignOutAccount();
+  const { user, setUser, setIsAuthenticated, setAccessToken: setContextAccessToken } = useUserContext();
 
-  useEffect(() => {
-    if (isSuccess) navigate(0);
-  }, [isSuccess]);
+  const handleLogout = async () => {
+    const token = getAccessToken();
+    try {
+      await fetch(`${API_CONFIG.url}/auth/logout`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        credentials: "include",
+      });
+    } catch (error) {
+      console.log("Logout API error (continuing anyway):", error);
+    }
+
+    setIsAuthenticated(false);
+    setUser(INITIAL_USER);
+    setContextAccessToken(null);
+    setAccessToken(null);
+    navigate("/sign-in");
+  };
 
   return (
     <nav className='leftsidebar'>
@@ -62,7 +80,7 @@ const LeftSidebar = () => {
       <Button
         variant="ghost"
         className="shad-button_ghost"
-        onClick={() => signOut()}>
+        onClick={handleLogout}>
         <img src="/assets/icons/logout.svg" alt="logout" />
         <p className='small-medium lg:base-medium'>Logout</p>
       </Button>

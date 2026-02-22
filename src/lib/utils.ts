@@ -1,7 +1,7 @@
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { getAccessToken, setAccessToken } from "./tokenStore";
-import { API_CONFIG } from "./api/config";
+import { API_CONFIG } from "../config/storage";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -64,7 +64,8 @@ export const fetchApi = async (
   url: string,
   method: string,
   body?: unknown,
-  customToken?: string | null
+  customToken?: string | null,
+  skipRefresh?: boolean
 ) => {
 
   const baseUrl = API_CONFIG.url
@@ -86,8 +87,8 @@ export const fetchApi = async (
 
   let response = await makeRequest(token);
 
-  // If unauthorized, try refresh
-  if (response.status === 401) {
+  // If unauthorized, try refresh (skip if already refreshing to prevent infinite loop)
+  if (response.status === 401 && !skipRefresh) {
     try {
       const refreshRes = await fetch(`${baseUrl}/auth/refresh`, {
         method: "POST",
@@ -98,7 +99,9 @@ export const fetchApi = async (
         throw new Error("Refresh token expired");
       }
 
-      const { accessToken: newToken } = await refreshRes.json();
+      const refreshData = await refreshRes.json();
+      // Handle both { accessToken: "..." } and { data: { accessToken: "..." } }
+      const newToken = refreshData.data?.accessToken || refreshData.accessToken;
 
       // Save new token to context
       setAccessToken(newToken);
@@ -118,3 +121,7 @@ export const fetchApi = async (
 
   return response.json();
 };
+
+export const getExtentionFile = (filename: string) => {
+  return filename.split(".").pop();
+}

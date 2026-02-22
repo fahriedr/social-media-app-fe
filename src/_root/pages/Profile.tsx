@@ -14,12 +14,9 @@ const Profile = () => {
   const userId = parseInt(id || '0');
   const isOwnProfile = parseInt(currentUser.id) === parseInt(id!);
 
-  console.log(id, currentUser.id, isOwnProfile, "param id")
-
   // Queries
   const { data: user, isLoading: isUserLoading } = useGetUserById(userId);
   const { data: userPosts, isLoading: isPostsLoading } = useGetUserPosts(userId);
-  const { data: userStats, isLoading: isStatsLoading } = useGetUserStats(userId);
 
   // Mutations
   const followUserMutation = useFollowUser();
@@ -33,7 +30,7 @@ const Profile = () => {
     }
   };
 
-  if (isUserLoading || isStatsLoading) {
+  if (isUserLoading) {
     return (
       <div className="flex-center w-full h-full">
         <Loader />
@@ -51,10 +48,6 @@ const Profile = () => {
       </div>
     );
   }
-
-  console.log(user, "user data");
-  console.log(userPosts, "user posts data");
-  console.log(currentUser, "current user data");
 
   return (
     <div className="profile-container">
@@ -77,7 +70,7 @@ const Profile = () => {
               </div>
               {isOwnProfile ? (
                 <Link to={`/update-profile/${user.id}`}>
-                  <Button variant="ghost" className="shad-button_ghost">
+                  <Button variant="ghost" className="shad-button_primary">
                     <img
                       src="/assets/icons/edit.svg"
                       alt="edit"
@@ -89,8 +82,8 @@ const Profile = () => {
               ) : (
                 <Button
                   type="button"
-                  className={`shad-button_primary px-8 ${
-                    user.isFollowed ? 'bg-dark-4 hover:bg-dark-3' : ''
+                  className={`px-8 ${
+                    user.isFollowed ? 'bg-dark-4 hover:bg-dark-3' : `shad-button_primary`
                   }`}
                   onClick={handleFollowToggle}
                   disabled={followUserMutation.isPending || unfollowUserMutation.isPending}
@@ -116,13 +109,13 @@ const Profile = () => {
               </div>
               <div className="text-center">
                 <div className="text-lg font-semibold text-light-1">
-                  {userStats?.followers || 0}
+                  {user?._count.followers || 0}
                 </div>
                 <div className="text-light-3 text-sm">followers</div>
               </div>
               <div className="text-center">
                 <div className="text-lg font-semibold text-light-1">
-                  {userStats?.following || 0}
+                  {user?._count.following || 0}
                 </div>
                 <div className="text-light-3 text-sm">following</div>
               </div>
@@ -157,8 +150,8 @@ const Profile = () => {
                 ) : (
                   <Button
                     type="button"
-                    className={`shad-button_primary px-8 ${
-                      user.isFollowed ? 'bg-dark-4 hover:bg-dark-3' : ''
+                    className={` px-8 ${
+                      user.isFollowed ? 'bg-dark-4 hover:bg-dark-3' : 'shad-button_primary'
                     }`}
                     onClick={handleFollowToggle}
                     disabled={followUserMutation.isPending || unfollowUserMutation.isPending}
@@ -184,13 +177,13 @@ const Profile = () => {
                 </div>
                 <div className="flex items-center gap-1">
                   <span className="font-semibold text-light-1">
-                    {userStats?.followers || 0}
+                    {user?._count.followers || 0}
                   </span>
                   <span className="text-light-3">followers</span>
                 </div>
                 <div className="flex items-center gap-1">
                   <span className="font-semibold text-light-1">
-                    {userStats?.following || 0}
+                    {user?._count.following || 0}
                   </span>
                   <span className="text-light-3">following</span>
                 </div>

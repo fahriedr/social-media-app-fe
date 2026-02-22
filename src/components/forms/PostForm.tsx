@@ -21,7 +21,9 @@ import FileUploader from "../shared/FileUploader";
 import { INewPost, IPost, IUpdatePost } from "@/types";
 import Loader from "../shared/Loader";
 import { useState } from "react";
-import { uploadImage } from "@/lib/api/post";
+import { useUploadStore } from "@/lib/store/useUploadStore";
+import { getPublicUrl } from "@/config/storage";
+import { uploadFile } from "@/lib/aws/helper";
 
 type PostFormProps = {
   post?: IPost;
@@ -32,6 +34,7 @@ const PostForm = ({ post, action }: PostFormProps) => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const { presignedUrls } = useUploadStore();
 
   const form = useForm<z.infer<typeof PostValidation>>({
     resolver: zodResolver(PostValidation),
@@ -83,45 +86,41 @@ const PostForm = ({ post, action }: PostFormProps) => {
     return { newFiles, existingUrls };
   };
 
+  console.log(presignedUrls, 'presignedUrls');
+
   const onSubmit = async (value: z.infer<typeof PostValidation>) => {
     setIsLoading(true);
 
     try {
       if (action === "Create") {
         // CREATE FLOW
-        // 1. Extract file extensions for new files only
-        const fileExtensions = value.media
-          .filter(item => item instanceof File)
-          .map((file: File) => {
-            const extension = file.name.split(".").pop();
-            return extension || 'jpg'; // Default to jpg if no extension
-          });
 
-        // 2. Create post with extensions to get presigned URLs
-        const newPost: INewPost = {
-          caption: value.caption,
-          media: fileExtensions,
-        };
+        const media = [];
 
-        const createResponse = await createPost(newPost);
-        const { signedUrl: signedUrls, id: postId } = createResponse.data;
+        for (const [index, urlData] of presignedUrls.entries()) {
+          const file = value.media[index] as File;
+          const uploadRes = await uploadFile(urlData.url, file);
 
-        // 3. Upload files to presigned URLs
-        const pathMedia: string[] = [];
-        const files = value.media.filter(item => item instanceof File) as File[];
-
-        for (const [index, urlData] of signedUrls.entries()) {
-          const uploadSuccess = await uploadToPresignedUrl(urlData.signedUrl, files[index]);
-          
-          if (!uploadSuccess) {
-            throw new Error(`Upload failed for file ${files[index].name}`);
+          if (!uploadRes) {
+            throw new Error(`Upload failed for file ${file.name}`);
           }
-          
-          pathMedia.push(urlData.path);
+          const fullPath = getPublicUrl() + urlData.key;
+          media.push(fullPath);
         }
 
-        // 4. Update post with final image paths
-        await uploadImage(postId, pathMedia);
+        const newPost: INewPost = {
+          caption: value.caption,
+          media: media,
+        };
+
+        console.log(newPost, 'newPost')
+
+        const createResponse = await createPost(newPost);
+
+        if (createResponse.error) {
+          toast({ title: "Failed to create post", description: createResponse.error });
+          return;
+        }
 
         toast({ title: "Post created successfully!" });
         navigate("/");
@@ -129,7 +128,7 @@ const PostForm = ({ post, action }: PostFormProps) => {
       } else if (action === "Update") {
         // UPDATE FLOW
         const { newFiles, existingUrls } = separateMediaTypes(value.media);
-        
+
         // Start with existing URLs that don't need re-upload
         let finalMediaPaths: string[] = [...existingUrls];
 
@@ -152,22 +151,22 @@ const PostForm = ({ post, action }: PostFormProps) => {
             throw new Error("Post ID is required for updates");
           }
 
-          const updateResponse = await updatePost({ 
-            post: updatePostData, 
-            postId: post.id 
+          const updateResponse = await updatePost({
+            post: updatePostData,
+            postId: post.id
           });
 
           // 3. Upload new files to presigned URLs
           const signedUrls = updateResponse.data.signedUrl;
-          
+
           if (signedUrls.length > 0) {
             for (const [index, urlData] of signedUrls.entries()) {
               const uploadSuccess = await uploadToPresignedUrl(urlData.signedUrl, newFiles[index]);
-              
+
               if (!uploadSuccess) {
                 throw new Error(`Upload failed for file ${newFiles[index].name}`);
               }
-              
+
               // Add the new file path to our final media paths
               finalMediaPaths.push(urlData.path);
             }
@@ -185,9 +184,9 @@ const PostForm = ({ post, action }: PostFormProps) => {
             throw new Error("Post ID is required for updates");
           }
 
-          await updatePost({ 
-            post: updatePostData, 
-            postId: post.id 
+          await updatePost({
+            post: updatePostData,
+            postId: post.id
           });
         }
 
@@ -196,7 +195,7 @@ const PostForm = ({ post, action }: PostFormProps) => {
       }
     } catch (error) {
       console.error(`Error ${action.toLowerCase()}ing post:`, error);
-      toast({ 
+      toast({
         title: `Something went wrong while ${action.toLowerCase()}ing the post`,
         description: error instanceof Error ? error.message : "Please try again"
       });

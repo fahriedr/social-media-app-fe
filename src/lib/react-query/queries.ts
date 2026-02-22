@@ -43,7 +43,8 @@ export const useSignInAccount = () => {
       toast({
         variant: "default",
         title: "Login failed",
-        description: error.message, })
+        description: error.message,
+      })
     },
   });
 };
@@ -87,7 +88,7 @@ export const useSignOutAccount = () => {
 export const useGetInfinitePost = () => {
   return useInfiniteQuery({
     queryKey: [QUERY_KEYS.GET_INFINITE_POSTS],
-    queryFn: ({pageParam}) => getInfinitePosts(pageParam),
+    queryFn: ({ pageParam }) => getInfinitePosts(pageParam),
     initialPageParam: 1,
     getNextPageParam: (lastPage) => {
       if (lastPage.data.pagination.hasNextPage) {
@@ -95,7 +96,7 @@ export const useGetInfinitePost = () => {
       }
       return undefined; // stop if no more pages
     },
-    
+
   })
 }
 
@@ -138,7 +139,7 @@ export const useGetPostById = (postId: number) => {
 export const useUpdatePost = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: { post: IUpdatePost, postId: number}) => updatePost(data.post, data.postId),
+    mutationFn: (data: { post: IUpdatePost, postId: number }) => updatePost(data.post, data.postId),
     onSuccess: (data) => {
       console.log("success update post", data)
       queryClient.invalidateQueries({

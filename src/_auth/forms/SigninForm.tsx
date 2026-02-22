@@ -16,10 +16,10 @@ import { useUserContext } from "@/context/AuthContext";
 const SigninForm = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
-  const { checkAuthUser, isLoading: isUserLoading, accessToken } = useUserContext();
+  const { checkAuthUser, isLoading: isUserLoading, setAccessToken } = useUserContext();
 
   // Query
-  const { mutateAsync: signInAccount, isPending} = useSignInAccount();
+  const { mutateAsync: signInAccount, isPending } = useSignInAccount();
 
   const form = useForm<z.infer<typeof SigninValidation>>({
     resolver: zodResolver(SigninValidation),
@@ -34,11 +34,14 @@ const SigninForm = () => {
 
     if (!session) {
       toast({ title: "Login failed. Please try again." });
-      
+
       return;
     }
 
-    const isLoggedIn = await checkAuthUser(accessToken);
+    const newAccessToken = session.data.accessToken;
+    setAccessToken(newAccessToken);
+
+    const isLoggedIn = await checkAuthUser(newAccessToken);
 
     if (isLoggedIn) {
       form.reset();
@@ -46,7 +49,7 @@ const SigninForm = () => {
       navigate("/");
     } else {
       toast({ title: "Login failed. Please try again.", });
-      
+
       return;
     }
   };
